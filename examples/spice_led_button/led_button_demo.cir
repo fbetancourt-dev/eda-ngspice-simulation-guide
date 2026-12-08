@@ -1,0 +1,21 @@
+* LED + Pushbutton SPICE Demo (run with: ngspice -b led_button_demo.cir)
+* Simulates pressing a pushbutton between t=2ms and t=7ms to light a Red LED.
+
+Vsup vcc 0 DC 5
+Vbtn ctrl 0 PULSE(0 5 2m 10u 10u 5m 12m)
+
+S1 vcc n_sw ctrl 0 SW_PUSH
+R1 n_sw n_anode 220
+D1 n_anode 0 LED_RED
+
+.model SW_PUSH SW(Vt=2.5 Vh=0.1 Ron=0.1 Roff=10Meg)
+.model LED_RED D(Is=1e-20 N=1.8 Rs=5 Bv=5 Ibv=10u)
+
+.tran 50u 12m
+.control
+run
+meas tran i_led_on MAX i(Vsup) from=3m to=6m
+meas tran v_led_on AVG v(n_anode) from=3m to=6m
+quit
+.endc
+.end
