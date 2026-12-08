@@ -104,7 +104,24 @@ SPICE solves an entire time window at once rather than reacting to live mouse cl
 
 ---
 
-## 5. Included Examples
+## 5. MCU ↔ `libngspice.so` Co-Simulation (Renode / QEMU / Python)
+
+Neither Fritzing nor KiCad runs microcontroller firmware (`.elf`/`.hex`) inside `ngspice` out of the box. However, `ngspice` exposes its shared library API (`libngspice.so` / `sharedspice.h`), enabling real-time **bidirectional co-simulation** with **Renode** or **QEMU**:
+
+1. Declare the MCU output pin in your SPICE netlist as an `external` voltage source:
+   ```spice
+   Vgpio pin_gpio 0 DC 0 external
+   ```
+2. Register `ngSpice_Init_Sync` with a **`GetVSRCData`** callback: at every analog time step $\Delta t$, `ngspice` asks your emulator/bridge for the current pin voltage (`0 V` / `3.3 V`).
+3. Register **`SendData`** in `ngSpice_Init`: at every solved step, `ngspice` returns node voltages and branch currents so you can feed them back into your emulated MCU's **ADC** or comparator pins.
+
+See [examples/mcu_ngspice_cosim/cosim_demo.py](examples/mcu_ngspice_cosim/cosim_demo.py) for a working `ctypes` prototype driving an RC filter + Red LED circuit.
+
+---
+
+## 6. Included Examples
 
 - **`examples/kicad_rc_filter/`**: Ready-to-run KiCad 9 RC Low-Pass Filter ($R = 1\text{ k}\Omega$, $C = 100\text{ nF}$, $f_c \approx 1.59\text{ kHz}$) with `.tran` and commented `.ac` directives, plus exported `.cir` netlist.
+- **`examples/spice_led_button/`**: Standalone `ngspice` netlist (`led_button_demo.cir`) modeling a pushbutton (`SW` + `VPULSE`) and Red LED (`D` with $V_f \approx 2.01\text{ V}$).
+- **`examples/mcu_ngspice_cosim/`**: Python ↔ `libngspice.so` bidirectional co-simulation demo (`cosim_demo.py`).
 - **`examples/fritzing_scripts/rebuild_ubuntu_qt68.sh`**: Out-of-source rebuild script for Fritzing + Qt 6.8.3 + `libngspice` on Ubuntu.
