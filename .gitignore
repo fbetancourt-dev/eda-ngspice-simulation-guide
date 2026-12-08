@@ -1,0 +1,7 @@
+*.bak
+*.swp
+*~
+*-backups/
+_autosave-*
+.DS_Store
+__pycache__/

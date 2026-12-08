@@ -1,0 +1,7 @@
+.title KiCad schematic
+.tran 10u 5m
+
+C1 /vout GND 100n
+R1 /vin /vout 1k
+V1 GND /vin SINE(0 5 1k 0 0 0 0) AC 1
+.end
