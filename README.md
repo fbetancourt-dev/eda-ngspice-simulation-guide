@@ -76,7 +76,7 @@ Ubuntu 24.04 ships **Qt 6.4.2** by default, while recent `fritzing-app` commits 
    ```
 6. **Preventing GNOME Wayland *"Fritzing is not responding"* during large bin loading (e.g. `Adafruit` at 34%):**
    - Large bins like `adafruit.fzb` contain **1,050+ parts**. In `src/utils/fileprogressdialog.cpp` (`FileProgressDialog::settingItemSlot()`), `ProcessEventBlocker::processEvents()` was only called when the integer progress bar value changed. On GNOME Mutter (Wayland/X11), failing to answer compositor `ping` events for ~5 seconds triggers the *"Fritzing is not responding"* dialog even though it is still loading normally.
-   - **Fix:** Call `ProcessEventBlocker::processEvents()` every ~15 items inside `FileProgressDialog::settingItemSlot()` (even when the integer percentage hasn't incremented yet), keeping the Qt event loop responsive to the desktop compositor.
+   - **Fix:** Call `ProcessEventBlocker::processEvents(10)` on every item inside `FileProgressDialog::settingItemSlot()` (even when the integer percentage hasn't incremented yet) so heavy embedded-PNG SVG decodes (such as Adafruit's `Wiz5500` or `I2C Solenoid Driver`) never starve the desktop compositor's ping loop.
 
 > See [examples/fritzing_scripts/rebuild_ubuntu_qt68.sh](examples/fritzing_scripts/rebuild_ubuntu_qt68.sh) for a complete, reusable build script.
 
